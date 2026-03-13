@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0D0D0D"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>StyleAI — Your Personal Stylist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0D0D0D;
+    --surface: #161616;
+    --surface2: #1E1E1E;
+    --border: #2A2A2A;
+    --accent: #D4B896;
+    --accent2: #B8926A;
+    --accent-muted: rgba(212,184,150,0.1);
+    --text: #F0EBE3;
+    --text2: #8A8480;
+    --text3: #4A4643;
+    --red: #C97B7B;
+    --green: #7BAF8E;
+    --r-sm: 10px;
+    --r-md: 16px;
+    --r-lg: 22px;
+    --r-xl: 30px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); }
+  body { font-family: 'DM Sans', sans-serif; color: var(--text); }
+
+  /* ── PHONE SHELL ── */
+  #shell {
+    width: 100vw; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: #050505;
+  }
+  #phone {
+    width: 393px; height: 852px;
+    max-width: 100vw; max-height: 100vh;
+    background: var(--bg);
+    border-radius: clamp(0px, 3vw, 44px);
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 0 1px #1a1a1a, 0 40px 120px rgba(0,0,0,0.9), 0 0 80px rgba(212,184,150,0.04);
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    position: absolute; inset: 0;
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+    background: var(--bg);
+    animation: fadeIn 0.3s ease;
+  }
+  .screen.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0%{transform:scale(0.92)} 60%{transform:scale(1.04)} 100%{transform:scale(1)} }
+
+  .scrollable {
+    flex: 1; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .scrollable::-webkit-scrollbar { display: none; }
+
+  /* ── TYPOGRAPHY ── */
+  .display { font-family: 'Cormorant Garamond', serif; }
+
+  /* ── STATUS BAR ── */
+  .statusbar {
+    height: 44px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
+    color: var(--text);
+  }
+  .statusbar-time { font-weight: 700; font-size: 15px; }
+  .statusbar-icons { display: flex; gap: 6px; align-items: center; }
+  .statusbar-icons svg { width: 16px; height: 16px; fill: var(--text); }
+
+  /* ── BOTTOM NAV ── */
+  .bottomnav {
+    height: 72px; flex-shrink: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding-bottom: 8px;
+  }
+  .nav-tab {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 3px; cursor: pointer;
+    transition: all 0.2s;
+    border: none; background: none; color: var(--text3);
+  }
+  .nav-tab.active { color: var(--accent); }
+  .nav-tab svg { width: 22px; height: 22px; transition: transform 0.2s; }
+  .nav-tab.active svg { transform: scale(1.1); }
+  .nav-tab span { font-size: 10px; font-weight: 600; letter-spacing: 0.5px; }
+
+  /* ── LOGIN SCREEN ── */
+  #login {
+    background: linear-gradient(160deg, #141008 0%, #0D0D0D 50%);
+  }
+  .login-inner {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 32px 28px;
+    gap: 0;
+  }
+  .logo-mark {
+    width: 72px; height: 72px; border-radius: 20px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+    animation: pop 0.6s ease 0.2s both;
+  }
+  .logo-mark span {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 40px; font-weight: 700;
+    color: #0D0D0D; line-height: 1;
+  }
+  .app-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px; font-weight: 700;
+    color: var(--text); letter-spacing: -1px;
+    margin-bottom: 6px;
+    animation: slideUp 0.5s ease 0.3s both;
+  }
+  .app-tagline {
+    font-size: 13px; color: var(--text2);
+    margin-bottom: 40px; text-align: center;
+    animation: slideUp 0.5s ease 0.4s both;
+  }
+  .auth-card {
+    width: 100%; background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    padding: 28px 24px;
+    animation: slideUp 0.5s ease 0.5s both;
+  }
+  .auth-title { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .auth-sub { font-size: 13px; color: var(--text2); margin-bottom: 24px; }
+  .input-wrap {
+    display: flex; align-items: center;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--r-sm); padding: 0 16px;
+    height: 52px; gap: 10px; margin-bottom: 10px;
+    transition: border-color 0.2s;
+  }
+  .input-wrap:focus-within { border-color: var(--accent); }
+  .input-wrap svg { width: 18px; height: 18px; fill: var(--text3); flex-shrink: 0; }
+  .input-wrap input {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+  }
+  .input-wrap input::placeholder { color: var(--text3); }
+  .btn-primary {
+    width: 100%; height: 52px; border: none; cursor: pointer;
+    border-radius: var(--r-sm);
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0D0D0D; font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 700; letter-spacing: 0.3px;
+    margin-top: 8px; transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-primary:active { opacity: 0.85; transform: scale(0.99); }
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 18px 0; color: var(--text3); font-size: 13px;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+  .btn-google {
+    width: 100%; height: 50px; border: 1px solid var(--border);
+    border-radius: var(--r-sm); background: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
+    transition: background 0.2s;
+  }
+  .btn-google:hover { background: var(--surface2); }
+  .g-icon {
+    width: 22px; height: 22px; border-radius: 50%; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; color: #4285F4;
+  }
+  .auth-toggle {
+    text-align: center; margin-top: 18px;
+    font-size: 13px; color: var(--text2);
+  }
+  .auth-toggle a { color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: none; }
+
+  /* ── QUIZ SCREEN ── */
+  #quiz { background: linear-gradient(160deg, #141008 0%, #0D0D0D 60%); }
+  .quiz-header { padding: 8px 24px 0; }
+  .quiz-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .quiz-main-title { font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:700; color:var(--text); }
+  .quiz-qnum { font-size: 13px; color: var(--text2); }
+  .progress-track {
+    height: 3px; background: var(--border);
+    border-radius: 99px; overflow: hidden; margin: 10px 0 0;
+  }
+  .progress-fill {
+    height: 100%; background: var(--accent);
+    border-radius: 99px; transition: width 0.5s ease;
+  }
+  .quiz-body { flex: 1; padding: 28px 24px 16px; display: flex; flex-direction: column; }
+  .quiz-question {
+    font-size: 22px; font-weight: 600; color: var(--text);
+    line-height: 1.35; margin-bottom: 28px;
+    animation: slideUp 0.4s ease both;
+  }
+  .options-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; flex: 1;
+    animation: slideUp 0.4s ease 0.1s both;
+  }
+  .option-card {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--r-lg); padding: 20px 16px;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 8px; cursor: pointer;
+    transition: all 0.2s; position: relative;
+    min-height: 110px;
+  }
+  .option-card:active { transform: scale(0.97); }
+  .option-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-muted);
+  }
+  .option-emoji { font-size: 28px; }
+  .option-label {
+    font-size: 14px; font-weight: 600; color: var(--text);
+    text-align: center; line-height: 1.2;
+  }
+  .option-card.selected .option-label { color: var(--accent); }
+  .option-check {
+    position: absolute; top: 10px; right: 10px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--accent); display: none;
+    align-items: center; justify-content: center;
+  }
+  .option-card.selected .option-check { display: flex; }
+  .option-check svg { width: 11px; height: 11px; fill: #0D0D0D; }
+  .quiz-footer { padding: 0 24px 16px; }
+  .btn-next {
+    width: 100%; height: 54px; border: none; cursor: pointer;
+    border-radius: var(--r-sm); font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 700; letter-spacing: 0.3px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s;
+    background: var(--border); color: var(--text3);
+  }
+  .btn-next.ready {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0D0D0D;
+  }
+  .btn-next svg { width: 18px; height: 18px; }
+
+  /* ── QUIZ RESULT ── */
+  #result {
+    background: linear-gradient(160deg, #141008 0%, #0D0D0D 60%);
+    align-items: center; justify-content: center;
+  }
+  .result-inner { padding: 32px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .result-badge {
+    width: 100px; height: 100px; border-radius: 50%;
+    background: var(--accent-muted); border: 1.5px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px; margin-bottom: 28px;
+    animation: pop 0.6s ease both;
+  }
+  .result-eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 2.5px;
+    text-transform: uppercase; color: var(--text2); margin-bottom: 10px;
+  }
+  .result-type {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 40px; font-weight: 700; color: var(--text);
+    letter-spacing: -1px; margin-bottom: 16px;
+    animation: slideUp 0.5s ease 0.2s both;
+  }
+  .result-desc {
+    font-size: 15px; color: var(--text2); line-height: 1.65;
+    margin-bottom: 40px; max-width: 280px;
+    animation: slideUp 0.5s ease 0.3s both;
+  }
+  .btn-explore {
+    width: 100%; height: 54px; border: none; cursor: pointer;
+    border-radius: var(--r-sm);
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0D0D0D; font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    animation: slideUp 0.5s ease 0.4s both;
+  }
+  .btn-explore svg { width: 18px; height: 18px; }
+
+  /* ── HOME SCREEN ── */
+  #home { }
+  .home-header { padding: 8px 24px 16px; flex-shrink: 0; }
+  .home-top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .home-greeting { font-size: 14px; color: var(--text2); }
+  .home-name { font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:700; color:var(--text); letter-spacing:-0.5px; }
+  .aesthetic-pill {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--accent-muted); border: 1px solid rgba(212,184,150,0.25);
+    border-radius: 99px; padding: 5px 12px; margin-top: 6px;
+    font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: 0.3px;
+  }
+  .section-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px 14px;
+  }
+  .section-title { font-size: 18px; font-weight: 700; color: var(--text); }
+  .section-count { font-size: 13px; color: var(--text3); }
+  .feed { padding: 0 16px 90px; display: flex; flex-direction: column; gap: 14px; }
+
+  /* ── OUTFIT CARD ── */
+  .outfit-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-xl); overflow: hidden; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: slideUp 0.4s ease both;
+  }
+  .outfit-card:active { transform: scale(0.99); }
+  .card-img-wrap { position: relative; height: 240px; }
+  .card-img {
+    width: 100%; height: 100%; object-fit: cover;
+    background: var(--surface2);
+    display: block;
+  }
+  .card-img-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px;
+  }
+  .card-save-btn {
+    position: absolute; top: 14px; right: 14px;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .card-save-btn.saved { background: rgba(201,123,123,0.2); border-color: var(--red); }
+  .card-save-btn svg { width: 18px; height: 18px; }
+  .card-aesthetic-tag {
+    position: absolute; bottom: 14px; left: 14px;
+    background: rgba(0,0,0,0.65); border: 1px solid rgba(212,184,150,0.3);
+    border-radius: 99px; padding: 4px 10px;
+    font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: 0.5px;
+  }
+  .card-info { padding: 16px; }
+  .card-name { font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; margin-bottom: 4px; }
+  .card-desc { font-size: 13px; color: var(--text2); line-height: 1.5; margin-bottom: 10px; }
+  .card-cta { display: flex; align-items: center; gap: 6px; }
+  .card-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .card-cta-text { font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: 0.3px; }
+
+  /* ── DETAIL SCREEN ── */
+  #detail { }
+  .detail-img-wrap { position: relative; height: 400px; flex-shrink: 0; }
+  .detail-img {
+    width: 100%; height: 100%; object-fit: cover;
+    background: var(--surface2);
+  }
+  .detail-img-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 80px; background: var(--surface2);
+  }
+  .detail-gradient {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(13,13,13,0) 40%, rgba(13,13,13,0.85) 80%, #0D0D0D 100%);
+  }
+  .detail-back {
+    position: absolute; top: 52px; left: 20px;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .detail-back svg { width: 20px; height: 20px; fill: white; }
+  .detail-tag {
+    position: absolute; top: 52px; right: 20px;
+    background: rgba(0,0,0,0.6); border: 1px solid rgba(212,184,150,0.3);
+    border-radius: 99px; padding: 5px 12px;
+    font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .detail-body { flex: 1; overflow-y: auto; padding: 16px 24px 100px; }
+  .detail-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .detail-pill {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 99px; padding: 4px 12px;
+    font-size: 11px; color: var(--text2); font-weight: 500;
+  }
+  .detail-title { font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:700; color:var(--text); letter-spacing:-0.5px; margin-bottom:10px; }
+  .detail-desc { font-size: 15px; color: var(--text2); line-height: 1.7; margin-bottom: 24px; }
+  .detail-divider { height: 1px; background: var(--border); margin-bottom: 20px; }
+  .style-tip-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .style-tip-head svg { width: 16px; height: 16px; fill: var(--accent); }
+  .style-tip-head span { font-size: 15px; font-weight: 600; color: var(--accent); }
+  .style-tip-text { font-size: 14px; color: var(--text2); line-height: 1.65; }
+  .detail-footer {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 16px 24px 28px;
+    background: var(--bg); border-top: 1px solid var(--border);
+  }
+  .btn-save {
+    width: 100%; height: 52px; border: none; cursor: pointer;
+    border-radius: var(--r-sm); font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0D0D0D; transition: all 0.2s;
+  }
+  .btn-save.saved {
+    background: rgba(201,123,123,0.15);
+    border: 1.5px solid var(--red); color: var(--red);
+  }
+  .btn-save svg { width: 18px; height: 18px; }
+
+  /* ── SAVED SCREEN ── */
+  #saved { }
+  .saved-header { padding: 8px 24px 16px; flex-shrink: 0; }
+  .saved-title { font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:700; color:var(--text); letter-spacing:-0.5px; }
+  .saved-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+  .saved-list { padding: 0 16px 90px; display: flex; flex-direction: column; gap: 10px; }
+  .saved-item {
+    display: flex; align-items: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-lg); overflow: hidden; cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .saved-item:active { transform: scale(0.99); }
+  .saved-item-img {
+    width: 90px; height: 90px; object-fit: cover;
+    background: var(--surface2); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+  .saved-item-img img { width: 100%; height: 100%; object-fit: cover; }
+  .saved-item-info { flex: 1; padding: 14px; }
+  .saved-item-pill {
+    background: var(--accent-muted); border-radius: 99px;
+    padding: 2px 8px; font-size: 10px; font-weight: 600;
+    color: var(--accent); display: inline-block; margin-bottom: 4px;
+  }
+  .saved-item-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .saved-item-desc { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .saved-item-remove {
+    padding: 16px; cursor: pointer; background: none; border: none;
+  }
+  .saved-item-remove svg { width: 20px; height: 20px; fill: var(--red); }
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 60px 32px; text-align: center;
+  }
+  .empty-icon {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; margin-bottom: 20px;
+  }
+  .empty-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .empty-desc { font-size: 13px; color: var(--text2); line-height: 1.6; max-width: 220px; margin-bottom: 24px; }
+  .btn-browse {
+    background: var(--accent-muted); border: 1px solid rgba(212,184,150,0.3);
+    border-radius: 99px; padding: 10px 24px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    font-weight: 600; color: var(--accent);
+  }
+
+  /* ── PROFILE SCREEN ── */
+  #profile { }
+  .profile-hero {
+    background: linear-gradient(160deg, #141008, #0D0D0D);
+    padding: 8px 24px 28px; flex-shrink: 0;
+  }
+  .profile-top { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .profile-avatar-wrap { position: relative; }
+  .profile-avatar {
+    width: 72px; height: 72px; border-radius: 50%;
+    border: 2.5px solid var(--accent); object-fit: cover;
+    font-size: 32px; display: flex; align-items: center; justify-content: center;
+    background: var(--surface);
+  }
+  .profile-avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+  .online-dot {
+    position: absolute; bottom: 2px; right: 2px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--green); border: 2px solid var(--bg);
+  }
+  .profile-info { flex: 1; }
+  .profile-name { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+  .profile-email { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .profile-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--accent-muted); border: 1px solid rgba(212,184,150,0.25);
+    border-radius: 99px; padding: 5px 12px; margin-top: 8px;
+    font-size: 12px; font-weight: 600; color: var(--accent);
+  }
+  .stats-row {
+    display: flex; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--r-lg);
+    padding: 16px;
+  }
+  .stat { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .stat-val { font-size: 24px; font-weight: 700; color: var(--text); }
+  .stat-lbl { font-size: 11px; color: var(--text3); font-weight: 500; }
+  .stat-div { width: 1px; background: var(--border); margin: 0 8px; }
+  .profile-section { padding: 20px 24px 0; }
+  .profile-section-title { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+  .profile-saved-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .profile-saved-scroll::-webkit-scrollbar { display: none; }
+  .profile-mini-card { flex-shrink: 0; width: 110px; cursor: pointer; }
+  .profile-mini-img {
+    width: 110px; height: 130px; border-radius: var(--r-md);
+    object-fit: cover; background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; overflow: hidden;
+  }
+  .profile-mini-img img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-mini-name { font-size: 11px; font-weight: 600; color: var(--text2); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .quiz-retake-card {
+    margin: 20px 24px 0;
+    background: linear-gradient(135deg, rgba(212,184,150,0.1), rgba(212,184,150,0.05));
+    border: 1px solid rgba(212,184,150,0.2);
+    border-radius: var(--r-lg); padding: 16px;
+    display: flex; align-items: center; gap: 14px; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .quiz-retake-card:active { background: rgba(212,184,150,0.15); }
+  .retake-icon {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--accent-muted); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .retake-info { flex: 1; }
+  .retake-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .retake-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .retake-arrow svg { width: 16px; height: 16px; fill: var(--accent); }
+  .menu-list { padding: 16px 24px; margin-bottom: 60px; }
+  .menu-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .menu-icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .menu-label { flex: 1; font-size: 15px; color: var(--text); }
+  .menu-arrow svg { width: 16px; height: 16px; fill: var(--text3); }
+  .version-text { text-align: center; font-size: 11px; color: var(--text3); padding: 12px 0 24px; }
+</style>
+</head>
+<body>
+<div id="shell">
+<div id="phone">
+
+  <!-- ══════════════ LOGIN SCREEN ══════════════ -->
+  <div id="login" class="screen active">
+    <div class="statusbar">
+      <span class="statusbar-time" id="clock-login">9:41</span>
+      <div class="statusbar-icons">
+        <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+      </div>
+    </div>
+    <div class="login-inner">
+      <div class="logo-mark"><span>S</span></div>
+      <div class="app-title display">StyleAI</div>
+      <div class="app-tagline">Your personal style, elevated by AI</div>
+      <div class="auth-card">
+        <div class="auth-title" id="auth-title">Welcome Back</div>
+        <div class="auth-sub" id="auth-sub">Sign in to continue</div>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          <input id="email-input" type="email" placeholder="Email address"/>
+        </div>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          <input id="pass-input" type="password" placeholder="Password"/>
+        </div>
+        <button class="btn-primary" onclick="doLogin()">Sign In</button>
+        <div class="divider">or</div>
+        <button class="btn-google" onclick="doLogin()">
+          <div class="g-icon">G</div>
+          Continue with Google
+        </button>
+        <div class="auth-toggle">
+          Don't have an account? <a onclick="toggleAuth()">Sign Up</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ QUIZ SCREEN ══════════════ -->
+  <div id="quiz" class="screen">
+    <div class="statusbar">
+      <span class="statusbar-time">9:41</span>
+      <div class="statusbar-icons">
+        <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+      </div>
+    </div>
+    <div class="quiz-header">
+      <div class="quiz-title-row">
+        <div class="display quiz-main-title">Find Your Style</div>
+        <div class="quiz-qnum" id="quiz-qnum">1 of 4</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="quiz-progress" style="width:25%"></div></div>
+    </div>
+    <div class="quiz-body">
+      <div class="quiz-question" id="quiz-question">What colors do you prefer?</div>
+      <div class="options-grid" id="options-grid"></div>
+    </div>
+    <div class="quiz-footer">
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+        Next
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ RESULT SCREEN ══════════════ -->
+  <div id="result" class="screen">
+    <div class="statusbar">
+      <span class="statusbar-time">9:41</span>
+      <div class="statusbar-icons">
+        <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+      </div>
+    </div>
+    <div class="result-inner">
+      <div class="result-badge" id="result-emoji">✨</div>
+      <div class="result-eyebrow">Your Aesthetic</div>
+      <div class="result-type display" id="result-type">Clean Minimalist</div>
+      <div class="result-desc" id="result-desc">We've curated a personalised outfit feed based on your unique style preferences. Time to explore!</div>
+      <button class="btn-explore" onclick="goToHome()">
+        Explore My Feed
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ HOME SCREEN ══════════════ -->
+  <div id="home" class="screen">
+    <div class="statusbar">
+      <span class="statusbar-time">9:41</span>
+      <div class="statusbar-icons">
+        <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+      </div>
+    </div>
+    <div class="home-header">
+      <div class="home-top">
+        <div>
+          <div class="home-greeting" id="home-greeting">Good morning,</div>
+          <div class="home-name display" id="home-name">Rakesh 👋</div>
+        </div>
+        <div class="aesthetic-pill" id="home-aesthetic-pill">✦ Minimal</div>
+      </div>
+    </div>
+    <div class="section-row">
+      <div class="section-title">Your Outfit Feed</div>
+      <div class="section-count">6 looks</div>
+    </div>
+    <div class="scrollable">
+      <div class="feed" id="outfit-feed"></div>
+    </div>
+    <div class="bottomnav">
+      <button class="nav-tab active" onclick="showTab('home')" id="tab-home">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-tab" onclick="showTab('saved')" id="tab-saved">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span>Saved</span>
+      </button>
+      <button class="nav-tab" onclick="showTab('profile')" id="tab-profile">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        <span>Profile</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ DETAIL SCREEN ══════════════ -->
+  <div id="detail" class="screen">
+    <div class="detail-img-wrap">
+      <div id="detail-img-container"></div>
+      <div class="detail-gradient"></div>
+      <div class="detail-back" onclick="goBack()">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </div>
+      <div class="detail-tag" id="detail-tag">✦ Minimal</div>
+    </div>
+    <div class="detail-body" id="detail-body"></div>
+    <div class="detail-footer">
+      <button class="btn-save" id="btn-save" onclick="toggleDetailSave()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" id="save-icon"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        Save Outfit
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ SAVED SCREEN ══════════════ -->
+  <div id="saved" class="screen">
+    <div class="statusbar">
+      <span class="statusbar-time">9:41</span>
+      <div class="statusbar-icons">
+        <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+      </div>
+    </div>
+    <div class="saved-header">
+      <div class="saved-title display">Saved Looks</div>
+      <div class="saved-sub" id="saved-sub">0 outfits saved</div>
+    </div>
+    <div class="scrollable">
+      <div class="saved-list" id="saved-list"></div>
+    </div>
+    <div class="bottomnav">
+      <button class="nav-tab" onclick="showTab('home')" id="tab-home2">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-tab active" onclick="showTab('saved')" id="tab-saved2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span>Saved</span>
+      </button>
+      <button class="nav-tab" onclick="showTab('profile')" id="tab-profile2">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        <span>Profile</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ PROFILE SCREEN ══════════════ -->
+  <div id="profile" class="screen">
+    <div class="statusbar">
+      <span class="statusbar-time">9:41</span>
+      <div class="statusbar-icons">
+        <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+      </div>
+    </div>
+    <div class="scrollable">
+      <div class="profile-hero">
+        <div class="profile-top">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80" alt="Avatar" onerror="this.style.display='none';this.parentNode.innerHTML='🧑'"/></div>
+            <div class="online-dot"></div>
+          </div>
+          <div class="profile-info">
+            <div class="profile-name" id="profile-name">Rakesh Ranjan</div>
+            <div class="profile-email" id="profile-email">rakeshranjan@gmail.com</div>
+            <div class="profile-badge" id="profile-badge">✦ Clean Minimalist</div>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat"><div class="stat-val" id="stat-saved">0</div><div class="stat-lbl">Saved</div></div>
+          <div class="stat-div"></div>
+          <div class="stat"><div class="stat-val">6</div><div class="stat-lbl">Explored</div></div>
+          <div class="stat-div"></div>
+          <div class="stat"><div class="stat-val">1</div><div class="stat-lbl">Quiz</div></div>
+        </div>
+      </div>
+      <div class="profile-section" id="profile-saved-section" style="display:none">
+        <div class="profile-section-title">Saved Outfits</div>
+        <div class="profile-saved-scroll" id="profile-saved-scroll"></div>
+      </div>
+      <div class="quiz-retake-card" onclick="retakeQuiz()">
+        <div class="retake-icon">🎨</div>
+        <div class="retake-info">
+          <div class="retake-title">Retake Aesthetic Quiz</div>
+          <div class="retake-sub">Update your style profile</div>
+        </div>
+        <div class="retake-arrow"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div>
+      </div>
+      <div class="menu-list">
+        <div class="profile-section-title" style="margin-bottom:12px">Settings</div>
+        <div class="menu-item"><div class="menu-icon">🔔</div><div class="menu-label">Notifications</div><div class="menu-arrow"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div>
+        <div class="menu-item"><div class="menu-icon">🎨</div><div class="menu-label">Style Preferences</div><div class="menu-arrow"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div>
+        <div class="menu-item"><div class="menu-icon">📤</div><div class="menu-label">Share Profile</div><div class="menu-arrow"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div>
+        <div class="menu-item"><div class="menu-icon">❓</div><div class="menu-label">Help & Support</div><div class="menu-arrow"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></div></div>
+        <div class="version-text">StyleAI v1.0.0 · Built by Rakesh Ranjan</div>
+      </div>
+    </div>
+    <div class="bottomnav">
+      <button class="nav-tab" onclick="showTab('home')" id="tab-home3">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-tab" onclick="showTab('saved')" id="tab-saved3">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span>Saved</span>
+      </button>
+      <button class="nav-tab active" onclick="showTab('profile')" id="tab-profile3">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        <span>Profile</span>
+      </button>
+    </div>
+  </div>
+
+</div><!-- /phone -->
+</div><!-- /shell -->
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════
+const OUTFITS = [
+  { id:'1', name:'Minimal College Outfit', shortDesc:'Clean neutral everyday outfit', desc:'A clean neutral outfit perfect for college. White sneakers, beige chinos, and a fitted tee. Effortless sophistication for the modern student.', img:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80', emoji:'🤍', aesthetic:'Minimal', tags:['Minimal','College','Casual'] },
+  { id:'2', name:'Weekend Casual Outfit', shortDesc:'Relaxed everyday casual outfit', desc:'Relaxed weekend vibes with joggers, an oversized hoodie, and clean white shoes. The go-to look for errands and chill hangouts.', img:'https://images.unsplash.com/photo-1552374196-c4e7ffc6e126?w=600&q=80', emoji:'😌', aesthetic:'Casual', tags:['Casual','Weekend','Comfortable'] },
+  { id:'3', name:'Streetwear Campus Fit', shortDesc:'Modern streetwear look', desc:'Modern streetwear energy — cargo pants, graphic tee, and chunky sneakers. Bold silhouettes for those who make a statement on campus.', img:'https://images.unsplash.com/photo-1503341455253-b2e723bb3dbb?w=600&q=80', emoji:'🔥', aesthetic:'Streetwear', tags:['Streetwear','Urban','Bold'] },
+  { id:'4', name:'Vintage Denim Look', shortDesc:'Retro inspired denim outfit', desc:'Retro-inspired denim-on-denim with a washed jacket, straight-leg jeans, and vintage tee. Channel the golden era with a modern twist.', img:'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600&q=80', emoji:'🎞️', aesthetic:'Vintage', tags:['Vintage','Denim','Retro'] },
+  { id:'5', name:'Luxury Smart Casual', shortDesc:'Premium elevated everyday look', desc:'Elevated everyday wear with a tailored blazer, slim trousers, and premium leather loafers. Luxury meets comfort in this refined look.', img:'https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?w=600&q=80', emoji:'👑', aesthetic:'Luxury', tags:['Luxury','Smart Casual','Elevated'] },
+  { id:'6', name:'Monochrome Power Look', shortDesc:'Tonal minimalist statement outfit', desc:'Head-to-toe tonal dressing in earthy beige. A minimalist power move that turns heads without trying. Clean lines, sharp edges.', img:'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=600&q=80', emoji:'⚪', aesthetic:'Minimal', tags:['Minimal','Monochrome','Statement'] },
+];
+
+const QUESTIONS = [
+  { q:'What colors do you prefer?', opts:[{l:'Neutral',e:'🤍',v:'Minimal'},{l:'Bold',e:'🔥',v:'Streetwear'},{l:'Dark',e:'🖤',v:'Vintage'},{l:'Pastel',e:'🌸',v:'Minimal'}] },
+  { q:'Pick your favorite outfit.', opts:[{l:'Hoodie + Sneakers',e:'👟',v:'Streetwear'},{l:'Blazer + Trousers',e:'🧥',v:'Luxury'},{l:'Vintage Denim',e:'👖',v:'Vintage'},{l:'Luxury Streetwear',e:'✨',v:'Luxury'}] },
+  { q:'Your typical daily outfit?', opts:[{l:'Casual',e:'😌',v:'Minimal'},{l:'Streetwear',e:'🧢',v:'Streetwear'},{l:'Minimal',e:'⚪',v:'Minimal'},{l:'Luxury',e:'💎',v:'Luxury'}] },
+  { q:'Choose a vibe.', opts:[{l:'Clean',e:'🌿',v:'Minimal'},{l:'Edgy',e:'⚡',v:'Streetwear'},{l:'Retro',e:'🎞️',v:'Vintage'},{l:'Premium',e:'👑',v:'Luxury'}] },
+];
+
+const AESTHETIC_MAP = { Minimal:'Clean Minimalist', Streetwear:'Urban Streetwear', Vintage:'Retro Vintage', Luxury:'Luxury Refined' };
+const AESTHETIC_EMOJI = { Minimal:'🤍', Streetwear:'🔥', Vintage:'🎞️', Luxury:'👑' };
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let state = {
+  user: { name:'Rakesh Ranjan', email:'rakeshranjan@gmail.com' },
+  aesthetic: 'Minimal',
+  savedIds: new Set(),
+  quizAnswers: [],
+  quizIndex: 0,
+  quizSelected: null,
+  currentOutfit: null,
+  prevScreen: 'home',
+  isSignup: false,
+};
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showTab(tab) {
+  showScreen(tab);
+  // update all nav tabs
+  ['home','saved','profile'].forEach(t => {
+    ['','2','3'].forEach(s => {
+      const el = document.getElementById('tab-'+t+s);
+      if (el) el.classList.toggle('active', t===tab);
+    });
+  });
+  if (tab === 'saved') renderSaved();
+  if (tab === 'profile') renderProfile();
+}
+
+// ══════════════════════════════════════════════
+//  CLOCK
+// ══════════════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  const t = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  document.querySelectorAll('.statusbar-time').forEach(el => el.textContent = t);
+}
+updateClock(); setInterval(updateClock, 10000);
+
+// ══════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════
+function toggleAuth() {
+  state.isSignup = !state.isSignup;
+  document.getElementById('auth-title').textContent = state.isSignup ? 'Create Account' : 'Welcome Back';
+  document.getElementById('auth-sub').textContent = state.isSignup ? 'Start your style journey' : 'Sign in to continue';
+  document.querySelector('.auth-toggle').innerHTML = state.isSignup
+    ? 'Already have an account? <a onclick="toggleAuth()">Sign In</a>'
+    : "Don't have an account? <a onclick=\"toggleAuth()\">Sign Up</a>";
+}
+
+function doLogin() {
+  const email = document.getElementById('email-input').value || 'rakeshranjan@gmail.com';
+  state.user.email = email;
+  startQuiz();
+}
+
+// ══════════════════════════════════════════════
+//  QUIZ
+// ══════════════════════════════════════════════
+function startQuiz() {
+  state.quizAnswers = [];
+  state.quizIndex = 0;
+  state.quizSelected = null;
+  renderQuizQuestion();
+  showScreen('quiz');
+}
+
+function renderQuizQuestion() {
+  const q = QUESTIONS[state.quizIndex];
+  document.getElementById('quiz-question').textContent = q.q;
+  document.getElementById('quiz-qnum').textContent = (state.quizIndex+1) + ' of ' + QUESTIONS.length;
+  document.getElementById('quiz-progress').style.width = ((state.quizIndex+1)/QUESTIONS.length*100)+'%';
+  document.getElementById('btn-next').textContent = state.quizIndex < QUESTIONS.length-1 ? 'Next →' : 'See Results ✨';
+  document.getElementById('btn-next').className = 'btn-next';
+  state.quizSelected = null;
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  q.opts.forEach((opt,i) => {
+    const card = document.createElement('div');
+    card.className = 'option-card';
+    card.style.animationDelay = (i*0.06)+'s';
+    card.innerHTML = `
+      <div class="option-emoji">${opt.e}</div>
+      <div class="option-label">${opt.l}</div>
+      <div class="option-check"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+    `;
+    card.onclick = () => selectOption(card, opt.v);
+    grid.appendChild(card);
+  });
+}
+
+function selectOption(card, value) {
+  document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  state.quizSelected = value;
+  const btn = document.getElementById('btn-next');
+  btn.className = 'btn-next ready';
+}
+
+function nextQuestion() {
+  if (!state.quizSelected) return;
+  state.quizAnswers.push(state.quizSelected);
+  if (state.quizIndex < QUESTIONS.length - 1) {
+    state.quizIndex++;
+    renderQuizQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function finishQuiz() {
+  const counts = {};
+  state.quizAnswers.forEach(a => counts[a] = (counts[a]||0)+1);
+  const result = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];
+  state.aesthetic = result;
+  document.getElementById('result-emoji').textContent = AESTHETIC_EMOJI[result] || '✨';
+  document.getElementById('result-type').textContent = AESTHETIC_MAP[result] || result;
+  showScreen('result');
+}
+
+function goToHome() {
+  renderFeed();
+  updateHomeHeader();
+  showTab('home');
+}
+
+function retakeQuiz() { startQuiz(); }
+
+// ══════════════════════════════════════════════
+//  HOME & FEED
+// ══════════════════════════════════════════════
+function updateHomeHeader() {
+  const h = new Date().getHours();
+  const g = h<12?'Good morning,':h<18?'Good afternoon,':'Good evening,';
+  document.getElementById('home-greeting').textContent = g;
+  document.getElementById('home-name').textContent = state.user.name + ' 👋';
+  document.getElementById('home-aesthetic-pill').textContent = '✦ ' + state.aesthetic;
+}
+
+function renderFeed() {
+  const feed = document.getElementById('outfit-feed');
+  feed.innerHTML = '';
+  OUTFITS.forEach((outfit, i) => {
+    const card = document.createElement('div');
+    card.className = 'outfit-card';
+    card.style.animationDelay = (i*0.07)+'s';
+    const saved = state.savedIds.has(outfit.id);
+    card.innerHTML = `
+      <div class="card-img-wrap">
+        <img class="card-img" src="${outfit.img}" alt="${outfit.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+        <div class="card-img-placeholder" style="display:none">${outfit.emoji}</div>
+        <div class="card-save-btn ${saved?'saved':''}" id="card-save-${outfit.id}" onclick="event.stopPropagation();toggleSave('${outfit.id}')">
+          ${heartSVG(saved)}
+        </div>
+        <div class="card-aesthetic-tag">${outfit.aesthetic}</div>
+      </div>
+      <div class="card-info">
+        <div class="card-name">${outfit.name}</div>
+        <div class="card-desc">${outfit.shortDesc}</div>
+        <div class="card-cta"><div class="card-dot"></div><div class="card-cta-text">Tap to explore</div></div>
+      </div>
+    `;
+    card.onclick = () => openDetail(outfit);
+    feed.appendChild(card);
+  });
+}
+
+function heartSVG(filled) {
+  if (filled) return `<svg viewBox="0 0 24 24" fill="#C97B7B" width="18" height="18"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="18" height="18"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+}
+
+function toggleSave(id) {
+  if (state.savedIds.has(id)) { state.savedIds.delete(id); }
+  else { state.savedIds.add(id); }
+  const btn = document.getElementById('card-save-'+id);
+  if (btn) {
+    const saved = state.savedIds.has(id);
+    btn.className = 'card-save-btn ' + (saved?'saved':'');
+    btn.innerHTML = heartSVG(saved);
+  }
+  updateStatBadge();
+}
+
+function updateStatBadge() {
+  const el = document.getElementById('stat-saved');
+  if (el) el.textContent = state.savedIds.size;
+}
+
+// ══════════════════════════════════════════════
+//  DETAIL
+// ══════════════════════════════════════════════
+function openDetail(outfit) {
+  state.currentOutfit = outfit;
+  state.prevScreen = document.querySelector('.screen.active')?.id || 'home';
+
+  // image
+  const imgWrap = document.getElementById('detail-img-container');
+  imgWrap.style.position = 'absolute'; imgWrap.style.inset = '0';
+  imgWrap.innerHTML = `<img style="width:100%;height:100%;object-fit:cover" src="${outfit.img}" alt="${outfit.name}" onerror="this.style.display='none';this.insertAdjacentHTML('afterend','<div class=detail-img-placeholder>${outfit.emoji}</div>')"/>`;
+
+  document.getElementById('detail-tag').textContent = '✦ ' + outfit.aesthetic;
+
+  // body
+  const body = document.getElementById('detail-body');
+  body.innerHTML = `
+    <div class="detail-pills">${outfit.tags.map(t=>`<div class="detail-pill">${t}</div>`).join('')}</div>
+    <div class="detail-title">${outfit.name}</div>
+    <div class="detail-desc">${outfit.desc}</div>
+    <div class="detail-divider"></div>
+    <div class="style-tip-head">
+      <svg viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
+      <span>Style Tip</span>
+    </div>
+    <div class="style-tip-text">Layer this look with seasonal accessories to adapt it across different occasions. Minimal jewelry and clean footwear complete the aesthetic perfectly.</div>
+  `;
+
+  // save button
+  const saved = state.savedIds.has(outfit.id);
+  const saveBtn = document.getElementById('btn-save');
+  saveBtn.className = 'btn-save' + (saved?' saved':'');
+  saveBtn.innerHTML = saved
+    ? `<svg viewBox="0 0 24 24" fill="#C97B7B" width="18" height="18"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> Saved`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> Save Outfit`;
+
+  showScreen('detail');
+}
+
+function toggleDetailSave() {
+  const outfit = state.currentOutfit;
+  if (!outfit) return;
+  toggleSave(outfit.id);
+  const saved = state.savedIds.has(outfit.id);
+  const saveBtn = document.getElementById('btn-save');
+  saveBtn.className = 'btn-save' + (saved?' saved':'');
+  saveBtn.innerHTML = saved
+    ? `<svg viewBox="0 0 24 24" fill="#C97B7B" width="18" height="18"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> Saved`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> Save Outfit`;
+}
+
+function goBack() {
+  showScreen(state.prevScreen);
+  if (state.prevScreen === 'saved') renderSaved();
+  if (state.prevScreen === 'profile') renderProfile();
+}
+
+// ══════════════════════════════════════════════
+//  SAVED
+// ══════════════════════════════════════════════
+function renderSaved() {
+  const saved = OUTFITS.filter(o => state.savedIds.has(o.id));
+  document.getElementById('saved-sub').textContent = saved.length + ' outfit' + (saved.length!==1?'s':'') + ' saved';
+  const list = document.getElementById('saved-list');
+  if (saved.length === 0) {
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🤍</div>
+      <div class="empty-title">No saved outfits yet</div>
+      <div class="empty-desc">Tap the heart icon on any outfit to save it here for later.</div>
+      <button class="btn-browse" onclick="showTab('home')">Browse Outfits</button>
+    </div>`;
+    return;
+  }
+  list.innerHTML = '';
+  saved.forEach(outfit => {
+    const item = document.createElement('div');
+    item.className = 'saved-item';
+    item.innerHTML = `
+      <div class="saved-item-img"><img src="${outfit.img}" alt="${outfit.name}" onerror="this.style.display='none';this.parentNode.textContent='${outfit.emoji}'"/></div>
+      <div class="saved-item-info">
+        <div class="saved-item-pill">${outfit.aesthetic}</div>
+        <div class="saved-item-name">${outfit.name}</div>
+        <div class="saved-item-desc">${outfit.shortDesc}</div>
+      </div>
+      <button class="saved-item-remove" onclick="event.stopPropagation();removeSaved('${outfit.id}')">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+    `;
+    item.onclick = () => { state.prevScreen = 'saved'; openDetail(outfit); };
+    list.appendChild(item);
+  });
+}
+
+function removeSaved(id) {
+  state.savedIds.delete(id);
+  updateStatBadge();
+  renderSaved();
+  // update feed card if visible
+  const btn = document.getElementById('card-save-'+id);
+  if (btn) { btn.className = 'card-save-btn'; btn.innerHTML = heartSVG(false); }
+}
+
+// ══════════════════════════════════════════════
+//  PROFILE
+// ══════════════════════════════════════════════
+function renderProfile() {
+  document.getElementById('profile-name').textContent = state.user.name;
+  document.getElementById('profile-email').textContent = state.user.email;
+  document.getElementById('profile-badge').textContent = '✦ ' + (AESTHETIC_MAP[state.aesthetic] || state.aesthetic);
+  document.getElementById('stat-saved').textContent = state.savedIds.size;
+
+  const saved = OUTFITS.filter(o => state.savedIds.has(o.id));
+  const section = document.getElementById('profile-saved-section');
+  const scroll = document.getElementById('profile-saved-scroll');
+  if (saved.length > 0) {
+    section.style.display = 'block';
+    scroll.innerHTML = '';
+    saved.forEach(outfit => {
+      const card = document.createElement('div');
+      card.className = 'profile-mini-card';
+      card.innerHTML = `
+        <div class="profile-mini-img"><img src="${outfit.img}" alt="${outfit.name}" onerror="this.style.display='none';this.parentNode.textContent='${outfit.emoji}'"/></div>
+        <div class="profile-mini-name">${outfit.name}</div>
+      `;
+      card.onclick = () => { state.prevScreen = 'profile'; openDetail(outfit); };
+      scroll.appendChild(card);
+    });
+  } else {
+    section.style.display = 'none';
+  }
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+renderFeed();
+updateHomeHeader();
+</script>
+</body>
+</html>
